@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: todo
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  datasource:
+    url: ${JDBC_DATABASE_URL:jdbc:postgresql://localhost:5433/todo}
+    username: ${JDBC_DATABASE_USERNAME:user}
+    password: ${JDBC_DATABASE_PASSWORD:secret}
+  docker:
+    compose:
+      file: "infra/compose.yml"
+      lifecycle-management: start-only
+
+server:
+  port: ${port:8080}
+
+addon:
+  key: todo
+  base-url: http://localhost:${server.port}
+
+logging.level.com.atlassian.connect.spring: DEBUG
+
+atlassian.connect.uriEncoding: none
