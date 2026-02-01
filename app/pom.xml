@@ -20,6 +20,9 @@
     <fmt-maven-plugin.version>2.27</fmt-maven-plugin.version>
     <google-java-format.version>1.28.0</google-java-format.version>
     <error-handling-spring-boot-starter.version>4.6.0</error-handling-spring-boot-starter.version>
+    <frontend-maven-plugin.version>2.0.0</frontend-maven-plugin.version>
+    <node.version>v25.5.0</node.version>
+    <maven-resources-plugin.version>3.4.0</maven-resources-plugin.version>
   </properties>
 
   <dependencies>
@@ -106,6 +109,54 @@
             <version>${google-java-format.version}</version>
           </dependency>
         </dependencies>
+      </plugin>
+      <plugin>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <version>${frontend-maven-plugin.version}</version>
+        <configuration>
+          <nodeVersion>${node.version}</nodeVersion>
+          <workingDirectory>${basedir}/../ui</workingDirectory>
+        </configuration>
+        <executions>
+          <execution>
+            <id>install node and npm</id>
+            <goals>
+              <goal>install-node-and-npm</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>npm run build</id>
+            <goals>
+              <goal>npm</goal>
+            </goals>
+            <configuration>
+              <arguments>run build</arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>${maven-resources-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>copy-ui</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${basedir}/target/classes/static</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${basedir}/../ui/dist</directory>
+                  <filtering>false</filtering>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
