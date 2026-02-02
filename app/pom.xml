@@ -23,6 +23,7 @@
     <frontend-maven-plugin.version>2.0.0</frontend-maven-plugin.version>
     <node.version>v25.5.0</node.version>
     <maven-resources-plugin.version>3.4.0</maven-resources-plugin.version>
+    <vite-spring-boot-thymeleaf.version>1.0.0</vite-spring-boot-thymeleaf.version>
   </properties>
 
   <dependencies>
@@ -68,6 +69,15 @@
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
       <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-thymeleaf</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.wimdeblauwe</groupId>
+      <artifactId>vite-spring-boot-thymeleaf</artifactId>
+      <version>${vite-spring-boot-thymeleaf.version}</version>
     </dependency>
   </dependencies>
 

@@ -27,8 +27,13 @@ error:
 
 addon:
   key: todo
-  base-url: http://localhost:${server.port}
+  base-url: ${ADDON_BASE_URL:http://localhost:${server.port}}
 
 logging.level.com.atlassian.connect.spring: DEBUG
 
 atlassian.connect.uriEncoding: none
+
+# See https://vite.dev/guide/backend-integration for manifest.json example.
+# The entries-prefix corresponds to the prefix of assets in manifest.json.
+vite:
+  vite-entries-prefix: 'assets'

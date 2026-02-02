@@ -1,7 +1,12 @@
 {
   "key": "${addon.key}",
+  "name": "Personal Issue Checklist",
+  "description": "A private todo checklist for every user on every issue.",
+  "vendor": {
+    "name": "Anton Ždanov",
+    "url": "https://www.azdanov.dev"
+  },
   "baseUrl": "${addon.base-url}",
-  "name": "Todo",
   "authentication": {
     "type": "jwt"
   },
@@ -9,5 +14,38 @@
     "installed": "/installed",
     "uninstalled": "/uninstalled"
   },
-  "scopes": ["READ"]
+  "scopes": [
+    "READ"
+  ],
+  "apiMigrations": {
+    "signed-install": true,
+    "context-qsh": true
+  },
+  "modules": {
+    "jiraIssueContents": [
+      {
+        "key": "personal-todo-content-panel",
+        "name": {
+          "value": "Issue checklist"
+        },
+        "icon": {
+          "width": 24,
+          "height": 24,
+          "url": "/icon.svg"
+        },
+        "target": {
+          "type": "web_panel",
+          "url": "/issue-content"
+        },
+        "tooltip": {
+          "value": "Manage your private checklist for this issue"
+        },
+        "conditions": [
+          {
+            "condition": "user_is_logged_in"
+          }
+        ]
+      }
+    ]
+  }
 }

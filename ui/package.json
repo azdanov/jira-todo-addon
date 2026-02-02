@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@atlaskit/app-provider": "^4.0.0",
     "@atlaskit/button": "^23.9.5",
     "@atlaskit/css-reset": "^7.3.11",
     "@atlaskit/heading": "^5.2.19",

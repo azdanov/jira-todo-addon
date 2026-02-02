@@ -1,3 +1,5 @@
+// @ts-expect-error no types for vite/modulepreload-polyfill
+import "vite/modulepreload-polyfill";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
