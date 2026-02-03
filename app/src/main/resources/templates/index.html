@@ -2,16 +2,18 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
   <title>todo</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta name="token" th:content="${atlassianConnectToken}"/>
   <meta charset="UTF-8"/>
-  <script th:src="@{${atlassianConnectAllJsUrl}}" type="text/javascript"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script th:src="@{${atlassianConnectAllJsUrl}}"></script>
+  <script>
+    globalThis.AP.theming.initializeTheming();
+  </script>
   <vite:vite>
     <!-- Entries correspond to the generated manifest.json without the prefix which is added by vite-spring-boot-thymeleaf -->
-    <vite:entry value="main.tsx"></vite:entry>
     <vite:entry value="style.css"></vite:entry>
+    <vite:entry value="main.tsx"></vite:entry>
   </vite:vite>
 </head>
 <body>
-<div id="root" class="ac-content"></div>
+<div id="root"></div>
 </body>

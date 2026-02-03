@@ -6,6 +6,7 @@ import dev.azdanov.todo.repository.TodoRepository;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TodoService {
@@ -16,53 +17,70 @@ public class TodoService {
     this.todoRepository = todoRepository;
   }
 
-  public List<TodoDTO> findAll(String clientKey, Long issueId, String accountId) {
-    List<Todo> todos =
+  public List<TodoDto> findAll(JiraContext context) {
+    var todos =
         todoRepository.findByClientKeyAndIssueIdAndAccountId(
-            clientKey, issueId, accountId, Sort.by("id"));
-    return todos.stream().map(todo -> mapToDTO(todo, new TodoDTO())).toList();
+            context.clientKey(), context.issueId(), context.accountId(), Sort.by("id"));
+    return todos.stream().map(this::mapToDto).toList();
   }
 
-  public TodoDTO get(Long id) {
+  public TodoDto get(JiraContext context, Long id) {
     return todoRepository
-        .findById(id)
-        .map(todo -> mapToDTO(todo, new TodoDTO()))
+        .findByIdAndClientKeyAndIssueIdAndAccountId(
+            id, context.clientKey(), context.issueId(), context.accountId())
+        .map(this::mapToDto)
         .orElseThrow(NotFoundException::new);
   }
 
-  public TodoDTO create(TodoDTO todoDTO) {
-    Todo todo = mapToEntity(todoDTO, new Todo());
-    return mapToDTO(todo, todoDTO);
+  public TodoDto create(JiraContext context, String content) {
+    var todoDto = createNewTodoDto(context, content);
+
+    var todo = mapToEntity(todoDto, new Todo());
+    todo = todoRepository.save(todo);
+
+    return mapToDto(todo);
   }
 
-  public void update(Long id, TodoDTO todoDTO) {
-    Todo todo = todoRepository.findById(id).orElseThrow(NotFoundException::new);
-    todo.setContent(todoDTO.getContent());
-    todo.setIsCompleted(todoDTO.getIsCompleted());
+  @Transactional
+  public TodoDto update(JiraContext context, Long id, String content, Boolean isCompleted) {
+    var todo =
+        todoRepository
+            .findByIdAndClientKeyAndIssueIdAndAccountId(
+                id, context.clientKey(), context.issueId(), context.accountId())
+            .orElseThrow(NotFoundException::new);
+    todo.setContent(content);
+    todo.setIsCompleted(isCompleted);
     todoRepository.save(todo);
+    return mapToDto(todo);
   }
 
-  public void delete(Long id) {
-    Todo todo = todoRepository.findById(id).orElseThrow(NotFoundException::new);
-    todoRepository.delete(todo);
+  @Transactional
+  public void delete(JiraContext context, Long id) {
+    todoRepository.deleteByIdAndClientKeyAndIssueIdAndAccountId(
+        id, context.clientKey(), context.issueId(), context.accountId());
   }
 
-  private TodoDTO mapToDTO(Todo todo, TodoDTO todoDTO) {
-    todoDTO.setId(todo.getId());
-    todoDTO.setContent(todo.getContent());
-    todoDTO.setIsCompleted(todo.getIsCompleted());
-    todoDTO.setClientKey(todo.getClientKey());
-    todoDTO.setIssueId(todo.getIssueId());
-    todoDTO.setAccountId(todo.getAccountId());
-    return todoDTO;
+  private TodoDto mapToDto(Todo todo) {
+    return new TodoDto(
+        todo.getId(),
+        todo.getContent(),
+        todo.getIsCompleted(),
+        todo.getClientKey(),
+        todo.getIssueId(),
+        todo.getAccountId());
   }
 
-  private Todo mapToEntity(TodoDTO todoDTO, Todo todo) {
-    todo.setContent(todoDTO.getContent());
-    todo.setIsCompleted(todoDTO.getIsCompleted());
-    todo.setClientKey(todoDTO.getClientKey());
-    todo.setIssueId(todoDTO.getIssueId());
-    todo.setAccountId(todoDTO.getAccountId());
+  private Todo mapToEntity(TodoDto todoDto, Todo todo) {
+    todo.setContent(todoDto.content());
+    todo.setIsCompleted(todoDto.isCompleted());
+    todo.setClientKey(todoDto.clientKey());
+    todo.setIssueId(todoDto.issueId());
+    todo.setAccountId(todoDto.accountId());
     return todo;
+  }
+
+  private TodoDto createNewTodoDto(JiraContext context, String content) {
+    return new TodoDto(
+        null, content, false, context.clientKey(), context.issueId(), context.accountId());
   }
 }
