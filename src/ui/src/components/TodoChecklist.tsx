@@ -43,57 +43,59 @@ export function TodoChecklist() {
   const progressValue = total === 0 ? 0 : completed / total;
 
   return (
-    <Stack space="space.100">
-      <Box
-        style={{
-          paddingTop: token("space.100"),
-          paddingBottom: token("space.0"),
-        }}
-      >
-        <Inline alignBlock="center" space="space.200" grow="fill">
-          <Box style={{ flexGrow: 1 }}>
-            <ProgressBar
-              ariaLabel={`Done: ${completed.toString()} of ${total.toString()} items`}
-              value={progressValue}
-            />
-          </Box>
-          <Text>
-            {completed}/{total}
-          </Text>
-        </Inline>
-      </Box>
-
-      <Box style={{ marginBottom: token("space.100") }}>
-        <CreateTodoForm
-          onCreate={(content) => {
-            createMutation.mutate({ content });
-          }}
-          isLoading={createMutation.isPending}
-        />
-      </Box>
-
+    <Box style={{ padding: token("space.050") }}>
       <Stack space="space.100">
-        {todos.map((todo) => (
-          <TodoItem
-            key={todo.id}
-            todo={todo}
-            onUpdate={(id, content, isCompleted) => {
-              updateMutation.mutate({
-                id,
-                payload: { content, isCompleted },
-              });
+        <Box
+          style={{
+            paddingTop: token("space.100"),
+            paddingBottom: token("space.0"),
+          }}
+        >
+          <Inline alignBlock="center" space="space.200" grow="fill">
+            <Box style={{ flexGrow: 1 }}>
+              <ProgressBar
+                ariaLabel={`Done: ${completed.toString()} of ${total.toString()} items`}
+                value={progressValue}
+              />
+            </Box>
+            <Text>
+              {completed}/{total}
+            </Text>
+          </Inline>
+        </Box>
+
+        <Box style={{ marginBottom: token("space.100") }}>
+          <CreateTodoForm
+            onCreate={(content) => {
+              createMutation.mutate({ content });
             }}
-            onDelete={(id) => {
-              deleteMutation.mutate(id);
-            }}
+            isLoading={createMutation.isPending}
           />
-        ))}
-        {todos.length === 0 && (
-          <Text align="center" color="color.text.subtlest">
-            No tasks yet. Add one above!
-          </Text>
-        )}
+        </Box>
+
+        <Stack space="space.100">
+          {todos.map((todo) => (
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              onUpdate={(id, content, isCompleted) => {
+                updateMutation.mutate({
+                  id,
+                  payload: { content, isCompleted },
+                });
+              }}
+              onDelete={(id) => {
+                deleteMutation.mutate(id);
+              }}
+            />
+          ))}
+          {todos.length === 0 && (
+            <Text align="center" color="color.text.subtlest">
+              No tasks yet. Add one above!
+            </Text>
+          )}
+        </Stack>
       </Stack>
-    </Stack>
+    </Box>
   );
 }
