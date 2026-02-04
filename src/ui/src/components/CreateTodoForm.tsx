@@ -1,5 +1,4 @@
 import Form, { Field } from "@atlaskit/form";
-import { Text } from "@atlaskit/primitives/compiled";
 import Textfield from "@atlaskit/textfield";
 import type { CreateTodoPayload } from "../api/types";
 
@@ -27,23 +26,15 @@ export function CreateTodoForm({ onCreate, isLoading }: CreateTodoFormProps) {
             return "Content must be less than 255 characters";
           return undefined;
         }}
-      >
-        {({ fieldProps, error }) => (
-          <>
-            {/* eslint-disable-next-line @atlaskit/design-system/no-placeholder */}
-            <Textfield
-              {...fieldProps}
-              isDisabled={isLoading}
-              placeholder="Add a new task"
-            />
-            {error && (
-              <Text color="color.text.danger" size="small">
-                {error}
-              </Text>
-            )}
-          </>
+        component={({ fieldProps }) => (
+          // eslint-disable-next-line @atlaskit/design-system/no-placeholder
+          <Textfield
+            {...fieldProps}
+            isDisabled={isLoading}
+            placeholder="Add a new task"
+          />
         )}
-      </Field>
+      />
     </Form>
   );
 }
