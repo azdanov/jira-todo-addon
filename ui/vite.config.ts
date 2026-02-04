@@ -8,18 +8,27 @@ const require = createRequire(import.meta.url);
 const { compiled } =
   require("@compiled/vite-plugin") as typeof import("@compiled/vite-plugin");
 
-const ASSETS_DIR = "assets";
-const SRC_DIR = "src";
-
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     compiled(),
     react(),
     {
-      name: "postbuild",
+      name: "exclude-msw",
+      resolveId(source) {
+        return source === "virtual-module" ? source : null;
+      },
+      renderStart() {
+        const path = "./dist/mockServiceWorker.js";
+        fs.rm(path, () => {
+          console.log(`Deleted ${path}`);
+        });
+      },
+    },
+    {
       // Necessary for https://github.com/wimdeblauwe/vite-spring-boot/blob/1.x plugin to work.
-      closeBundle: function fixManifestPrefix() {
+      name: "fixManifestPrefix",
+      closeBundle: () => {
         const path = "./dist/.vite/manifest.json";
         const manifest = JSON.parse(fs.readFileSync(path).toString()) as Record<
           string,
@@ -29,11 +38,11 @@ export default defineConfig({
 
         for (const key in manifest) {
           const entry = manifest[key];
-          const prefix = `${SRC_DIR}/`;
+          const prefix = `src/`;
 
           const newKey = key.startsWith(prefix)
-            ? `${ASSETS_DIR}/${key.replace(prefix, "")}`
-            : `${ASSETS_DIR}/${key}`;
+            ? `assets/${key.replace(prefix, "")}`
+            : `assets/${key}`;
           newManifest[newKey] = entry;
         }
 
@@ -42,10 +51,9 @@ export default defineConfig({
     },
   ],
   build: {
-    assetsDir: ASSETS_DIR,
     manifest: true,
     rollupOptions: {
-      input: [`./${SRC_DIR}/main.tsx`],
+      input: [`./src/main.tsx`],
     },
     cssCodeSplit: false,
   },

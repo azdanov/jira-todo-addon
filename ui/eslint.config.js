@@ -1,5 +1,6 @@
 import { FlatCompat } from "@eslint/eslintrc";
 import js from "@eslint/js";
+import pluginQuery from "@tanstack/eslint-plugin-query";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
 import reactDom from "eslint-plugin-react-dom";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -13,6 +14,7 @@ const compat = new FlatCompat();
 
 export default defineConfig([
   globalIgnores(["dist"]),
+  ...pluginQuery.configs["flat/recommended"],
   ...compat.config({
     plugins: ["@atlaskit/design-system"],
     extends: ["plugin:@atlaskit/design-system/recommended"],
