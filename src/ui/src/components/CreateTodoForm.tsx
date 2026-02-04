@@ -21,10 +21,9 @@ export function CreateTodoForm({ onCreate, isLoading }: CreateTodoFormProps) {
         defaultValue=""
         isRequired
         validate={(value) => {
-          if (!value) return "This field is required";
-          if (value.length > 255)
+          if (value && value.length > 255) {
             return "Content must be less than 255 characters";
-          return undefined;
+          }
         }}
         component={({ fieldProps }) => (
           // eslint-disable-next-line @atlaskit/design-system/no-placeholder
