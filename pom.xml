@@ -130,7 +130,7 @@
         <version>${frontend-maven-plugin.version}</version>
         <configuration>
           <nodeVersion>${node.version}</nodeVersion>
-          <workingDirectory>${basedir}/../ui</workingDirectory>
+          <workingDirectory>${basedir}/src/ui</workingDirectory>
         </configuration>
         <executions>
           <execution>
@@ -164,7 +164,7 @@
               <outputDirectory>${basedir}/target/classes/static</outputDirectory>
               <resources>
                 <resource>
-                  <directory>${basedir}/../ui/dist</directory>
+                  <directory>${basedir}/src/ui/dist</directory>
                   <filtering>false</filtering>
                 </resource>
               </resources>

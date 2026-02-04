@@ -11,7 +11,7 @@ spring:
     password: ${JDBC_DATABASE_PASSWORD:secret}
   docker:
     compose:
-      file: "infra/compose.yml"
+      file: "compose.yml"
       lifecycle-management: start-only
 
 server:
