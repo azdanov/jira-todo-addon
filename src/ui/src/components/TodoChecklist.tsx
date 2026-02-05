@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/api";
 import { CreateTodoForm } from "./CreateTodoForm";
 import { TodoItem } from "./TodoItem";
+import { useLayoutEffect } from "react";
 
 export function TodoChecklist() {
   const queryClient = useQueryClient();
@@ -13,6 +14,10 @@ export function TodoChecklist() {
     queryKey: ["todos"],
     queryFn: api.getAll,
   });
+
+  useLayoutEffect(() => {
+    if (import.meta.env.PROD) globalThis.AP.resize("100%", "100%");
+  }, [todos]);
 
   const createMutation = useMutation({
     mutationFn: api.create,
