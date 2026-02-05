@@ -1,4 +1,4 @@
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 
 let todos = [
   {
@@ -20,13 +20,16 @@ let todos = [
 ];
 
 export const handlers = [
-  http.get("/api/todos", () => {
+  http.get("/api/todos", async () => {
+    await delay();
     return HttpResponse.json(todos);
   }),
 
-  http.get("/api/todos/:id", ({ params }) => {
+  http.get("/api/todos/:id", async ({ params }) => {
     const id = Number(params.id);
     const todo = todos.find((t) => t.id === id);
+
+    await delay();
     if (!todo) {
       return new HttpResponse(null, { status: 404 });
     }
@@ -41,6 +44,8 @@ export const handlers = [
       isCompleted: false,
     };
     todos.push(newTodo);
+
+    await delay();
     return HttpResponse.json(newTodo, { status: 201 });
   }),
 
@@ -52,6 +57,7 @@ export const handlers = [
     };
     const index = todos.findIndex((t) => t.id === id);
 
+    await delay();
     if (index === -1) {
       return new HttpResponse(null, { status: 404 });
     }
@@ -60,9 +66,10 @@ export const handlers = [
     return HttpResponse.json(todos[index]);
   }),
 
-  http.delete("/api/todos/:id", ({ params }) => {
+  http.delete("/api/todos/:id", async ({ params }) => {
     const id = Number(params.id);
     todos = todos.filter((t) => t.id !== id);
+    await delay();
     return new HttpResponse(null, { status: 204 });
   }),
 ];
