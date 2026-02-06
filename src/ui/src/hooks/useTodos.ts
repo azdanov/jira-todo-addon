@@ -112,6 +112,7 @@ export function useTodos() {
     createTodo: createMutation.mutate,
     createStatus: createMutation.status,
     updateTodo: updateMutation.mutate,
+    updateStatus: updateMutation.status,
     deleteTodo: deleteMutation.mutate,
     deleteStatus: deleteMutation.status,
   };

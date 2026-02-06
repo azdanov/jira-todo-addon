@@ -22,7 +22,7 @@ export function TodoChecklist() {
       if (shouldResizeToContent) {
         globalThis.AP.resize();
       } else {
-        // Max height of 5 items + progress bar + form + padding
+        // TODO: Find a better way to determine the height of fixed content.
         globalThis.AP.resize("100%", "285px");
       }
     }
@@ -41,16 +41,23 @@ export function TodoChecklist() {
             paddingBottom: token("space.0"),
           }}
         >
-          <Inline alignBlock="center" space="space.200" grow="fill">
-            <Box style={{ flexGrow: 1 }}>
+          <Inline alignBlock="center" grow="fill">
+            <Box style={{ width: "100%" }}>
               <ProgressBar
                 ariaLabel={`Done: ${completed.toString()} of ${total.toString()} items`}
                 value={progressValue}
               />
             </Box>
-            <Text>
-              {completed}/{total}
-            </Text>
+            <Box
+              style={{
+                width: token("space.400"),
+                textAlign: "right",
+              }}
+            >
+              <Text>
+                {completed}/{total}
+              </Text>
+            </Box>
           </Inline>
         </Box>
 
