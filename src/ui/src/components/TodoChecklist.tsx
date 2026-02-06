@@ -1,47 +1,18 @@
 import { Box, Inline, Stack, Text } from "@atlaskit/primitives/compiled";
 import ProgressBar from "@atlaskit/progress-bar";
 import { token } from "@atlaskit/tokens";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "../api/api";
+import { useLayoutEffect } from "react";
+import { useTodos } from "../hooks/useTodos";
 import { CreateTodoForm } from "./CreateTodoForm";
 import { TodoItem } from "./TodoItem";
-import { useLayoutEffect } from "react";
 
 export function TodoChecklist() {
-  const queryClient = useQueryClient();
-
-  const { data: todos = [] } = useQuery({
-    queryKey: ["todos"],
-    queryFn: api.getAll,
-  });
+  const { todos, createTodo, isCreatePending, updateTodo, deleteTodo } =
+    useTodos();
 
   useLayoutEffect(() => {
     if (import.meta.env.PROD) globalThis.AP.resize("100%", "100%");
   }, [todos]);
-
-  const createMutation = useMutation({
-    mutationFn: api.create,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["todos"] }),
-    onError: (error) => {
-      console.error("Error creating todo:", error);
-    },
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: api.update,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["todos"] }),
-    onError: (error) => {
-      console.error("Error updating todo:", error);
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: api.delete,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["todos"] }),
-    onError: (error) => {
-      console.error("Error deleting todo:", error);
-    },
-  });
 
   const total = todos.length;
   const completed = todos.filter((t) => t.isCompleted).length;
@@ -72,9 +43,9 @@ export function TodoChecklist() {
         <Box style={{ marginBottom: token("space.100") }}>
           <CreateTodoForm
             onCreate={(content) => {
-              createMutation.mutate({ content });
+              createTodo({ content });
             }}
-            isLoading={createMutation.isPending}
+            isLoading={isCreatePending}
           />
         </Box>
 
@@ -84,13 +55,13 @@ export function TodoChecklist() {
               key={todo.id}
               todo={todo}
               onUpdate={(id, content, isCompleted) => {
-                updateMutation.mutate({
+                updateTodo({
                   id,
                   payload: { content, isCompleted },
                 });
               }}
               onDelete={(id) => {
-                deleteMutation.mutate(id);
+                deleteTodo(id);
               }}
             />
           ))}
