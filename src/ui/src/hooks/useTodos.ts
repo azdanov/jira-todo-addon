@@ -110,8 +110,9 @@ export function useTodos() {
   return {
     todos,
     createTodo: createMutation.mutate,
-    isCreatePending: createMutation.isPending,
+    createStatus: createMutation.status,
     updateTodo: updateMutation.mutate,
     deleteTodo: deleteMutation.mutate,
+    deleteStatus: deleteMutation.status,
   };
 }

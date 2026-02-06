@@ -7,12 +7,26 @@ import { CreateTodoForm } from "./CreateTodoForm";
 import { TodoItem } from "./TodoItem";
 
 export function TodoChecklist() {
-  const { todos, createTodo, isCreatePending, updateTodo, deleteTodo } =
-    useTodos();
+  const {
+    todos,
+    createTodo,
+    createStatus,
+    updateTodo,
+    deleteTodo,
+    deleteStatus,
+  } = useTodos();
 
   useLayoutEffect(() => {
-    if (import.meta.env.PROD) globalThis.AP.resize("100%", "100%");
-  }, [todos]);
+    if (import.meta.env.PROD) {
+      const shouldResizeToContent = todos.length <= 5;
+      if (shouldResizeToContent) {
+        globalThis.AP.resize();
+      } else {
+        // Max height of 5 items + progress bar + form + padding
+        globalThis.AP.resize("100%", "285px");
+      }
+    }
+  }, [todos, createStatus, deleteStatus]);
 
   const total = todos.length;
   const completed = todos.filter((t) => t.isCompleted).length;
@@ -45,7 +59,7 @@ export function TodoChecklist() {
             onCreate={(content) => {
               createTodo({ content });
             }}
-            isLoading={isCreatePending}
+            isLoading={createStatus === "pending"}
           />
         </Box>
 
