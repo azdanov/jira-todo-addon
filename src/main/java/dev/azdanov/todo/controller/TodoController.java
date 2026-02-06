@@ -51,14 +51,14 @@ public class TodoController {
   }
 
   @PutMapping("/{id}")
-  public ResponseEntity<TodoResponse> updateTodo(
+  public TodoResponse updateTodo(
       JiraContext context,
       @PathVariable Long id,
       @RequestBody @Valid UpdateTodoRequest updateTodoRequest) {
     var todo =
         todoService.update(
             context, id, updateTodoRequest.content(), updateTodoRequest.isCompleted());
-    return ResponseEntity.ok(mapToResponse(todo));
+    return mapToResponse(todo);
   }
 
   @DeleteMapping("/{id}")
