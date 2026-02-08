@@ -4,8 +4,10 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/api";
 import type { Todo } from "../api/types";
+import type { ErrorFlag } from "../components/ErrorFlags";
 
 const todoListOptions = queryOptions({
   queryKey: ["todos"],
@@ -13,9 +15,31 @@ const todoListOptions = queryOptions({
   initialData: [],
 });
 
+let nextErrorId = 0;
+
 export function useTodos() {
   const queryClient = useQueryClient();
-  const { data: todos } = useQuery(todoListOptions);
+  const { data: todos, isError, error } = useQuery(todoListOptions);
+  const [errors, setErrors] = useState<ErrorFlag[]>([]);
+
+  const addError = useCallback((title: string, error: unknown) => {
+    const description =
+      error instanceof Error ? error.message : "An unexpected error occurred";
+    setErrors((current) => [
+      { id: nextErrorId++, title, description },
+      ...current,
+    ]);
+  }, []);
+
+  const dismissError = useCallback((id: number) => {
+    setErrors((current) => current.filter((flag) => flag.id !== id));
+  }, []);
+
+  useEffect(() => {
+    if (isError) {
+      addError("Failed to load tasks", error);
+    }
+  }, [isError, error, addError]);
 
   const createMutation = useMutation({
     mutationFn: api.create,
@@ -38,7 +62,7 @@ export function useTodos() {
       return { previousTodos };
     },
     onError: (error, _variables, context) => {
-      console.error("Error creating todo:", error);
+      addError("Failed to create task", error);
       if (context?.previousTodos) {
         queryClient.setQueryData(
           todoListOptions.queryKey,
@@ -68,7 +92,7 @@ export function useTodos() {
       return { previousTodos };
     },
     onError: (error, _variables, context) => {
-      console.error("Error updating todo:", error);
+      addError("Failed to update task", error);
       if (context?.previousTodos) {
         queryClient.setQueryData(
           todoListOptions.queryKey,
@@ -96,7 +120,7 @@ export function useTodos() {
       return { previousTodos };
     },
     onError: (error, _variables, context) => {
-      console.error("Error deleting todo:", error);
+      addError("Failed to delete task", error);
       if (context?.previousTodos) {
         queryClient.setQueryData(
           todoListOptions.queryKey,
@@ -109,6 +133,8 @@ export function useTodos() {
 
   return {
     todos,
+    errors,
+    dismissError,
     createTodo: createMutation.mutate,
     createStatus: createMutation.status,
     updateTodo: updateMutation.mutate,

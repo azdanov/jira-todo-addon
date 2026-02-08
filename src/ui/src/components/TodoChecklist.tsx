@@ -4,11 +4,14 @@ import { token } from "@atlaskit/tokens";
 import { useLayoutEffect } from "react";
 import { useTodos } from "../hooks/useTodos";
 import { CreateTodoForm } from "./CreateTodoForm";
+import { ErrorFlags } from "./ErrorFlags";
 import { TodoItem } from "./TodoItem";
 
 export function TodoChecklist() {
   const {
     todos,
+    errors,
+    dismissError,
     createTodo,
     createStatus,
     updateTodo,
@@ -93,6 +96,8 @@ export function TodoChecklist() {
           )}
         </Stack>
       </Stack>
+
+      <ErrorFlags flags={errors} onDismiss={dismissError} />
     </Box>
   );
 }

@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import * as z from "zod/mini";
 import {
+  ErrorResponseSchema,
   TodoSchema,
   type CreateTodoPayload,
   type Todo,
@@ -31,7 +32,11 @@ async function fetchWithAuth(
   const response = await fetch(url, { ...options, headers });
 
   if (!response.ok) {
-    throw new Error(`API Error: ${response.statusText}`);
+    const errorData = ErrorResponseSchema.parse(await response.json());
+    throw new Error(
+      errorData.message ??
+        `Request failed with code ${errorData.code ?? response.status.toString()}`,
+    );
   }
 
   if (response.status === 204) return null;

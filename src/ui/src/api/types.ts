@@ -15,6 +15,11 @@ export const UpdateTodoSchema = z.object({
   isCompleted: z.optional(z.boolean()),
 });
 
+export const ErrorResponseSchema = z.looseObject({
+  code: z.nullish(z.string()),
+  message: z.nullish(z.string()),
+});
+
 export type Todo = z.infer<typeof TodoSchema>;
 export type CreateTodoPayload = z.infer<typeof CreateTodoSchema>;
 export type UpdateTodoPayload = z.infer<typeof UpdateTodoSchema>;
