@@ -1,7 +1,7 @@
 import { Box, Inline, Stack, Text } from "@atlaskit/primitives/compiled";
 import ProgressBar from "@atlaskit/progress-bar";
 import { token } from "@atlaskit/tokens";
-import { useLayoutEffect } from "react";
+import { useIframeResize } from "../hooks/useResize";
 import { useTodos } from "../hooks/useTodos";
 import { CreateTodoForm } from "./CreateTodoForm";
 import { ErrorFlags } from "./ErrorFlags";
@@ -19,17 +19,7 @@ export function TodoChecklist() {
     deleteStatus,
   } = useTodos();
 
-  useLayoutEffect(() => {
-    if (import.meta.env.PROD) {
-      const shouldResizeToContent = todos.length <= 5;
-      if (shouldResizeToContent) {
-        globalThis.AP.resize();
-      } else {
-        // TODO: Find a better way to determine the height of fixed content.
-        globalThis.AP.resize("100%", "285px");
-      }
-    }
-  }, [todos, createStatus, deleteStatus]);
+  useIframeResize(todos, createStatus, deleteStatus);
 
   const total = todos.length;
   const completed = todos.filter((t) => t.isCompleted).length;
