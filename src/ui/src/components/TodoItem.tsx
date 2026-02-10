@@ -29,89 +29,139 @@ export function TodoItem({ todo, onUpdate, onDelete }: TodoItemProps) {
   return (
     <Inline alignBlock="start" grow="fill" spread="space-between">
       <Box style={{ position: "relative", width: "100%" }}>
-        <Box
-          style={{
-            width: "fit-content",
+        <TodoItemCheckbox
+          todo={todo}
+          isEditing={isEditing}
+          onToggle={() => {
+            onUpdate(todo.id, todo.content, !todo.isCompleted);
           }}
-        >
-          <Checkbox
-            isChecked={todo.isCompleted}
-            label={
-              isEditing ? (
-                <></>
-              ) : (
-                <span
-                  style={{
-                    textDecorationLine: todo.isCompleted
-                      ? "line-through"
-                      : "none",
-                  }}
-                >
-                  {todo.content}
-                </span>
-              )
-            }
-            onChange={() => {
-              onUpdate(todo.id, todo.content, !todo.isCompleted);
-            }}
-          />
-        </Box>
+        />
         {isEditing && (
-          <Box
-            style={{
-              position: "absolute",
-              top: token("space.negative.150"),
-              left: token("space.300"),
-              width: "100%",
-              paddingRight: token("space.400"),
-              zIndex: 1,
-            }}
-          >
-            <Form<{ content: string }>
-              onSubmit={handleSubmitEdit}
-              name={`updateTodo-${todo.id.toString()}`}
-            >
-              <Field
-                name="content"
-                defaultValue={todo.content}
-                isRequired
-                component={({ fieldProps }) => (
-                  // eslint-disable-next-line @atlaskit/design-system/no-placeholder
-                  <Textfield
-                    {...fieldProps}
-                    isCompact
-                    autoFocus
-                    placeholder="Edit task"
-                    onBlur={(e) => {
-                      e.target.form?.requestSubmit();
-                    }}
-                  />
-                )}
-              ></Field>
-            </Form>
-          </Box>
+          <TodoItemEditForm
+            id={todo.id}
+            defaultValue={todo.content}
+            onSubmit={handleSubmitEdit}
+          />
         )}
       </Box>
-      <Box style={{ marginTop: token("space.negative.050") }}>
-        <ButtonGroup label="Actions">
-          <IconButton
-            label={isEditing ? "Cancel edit" : "Edit todo"}
-            appearance="subtle"
-            icon={EditIcon}
-            onClick={() => {
-              setIsEditing((prev) => !prev);
-            }}
-          />
-          <IconButton
-            label="Delete todo"
-            appearance="subtle"
-            icon={DeleteIcon}
-            onClick={() => {
-              onDelete(todo.id);
-            }}
-          />
-        </ButtonGroup>
-      </Box>
+      <TodoItemActions
+        isEditing={isEditing}
+        onEditToggle={() => {
+          setIsEditing((prev) => !prev);
+        }}
+        onDelete={() => {
+          onDelete(todo.id);
+        }}
+      />
     </Inline>
+  );
+}
+
+interface TodoItemCheckboxProps {
+  todo: Todo;
+  isEditing: boolean;
+  onToggle: () => void;
+}
+
+function TodoItemCheckbox({
+  todo,
+  isEditing,
+  onToggle,
+}: TodoItemCheckboxProps) {
+  return (
+    <Checkbox
+      isChecked={todo.isCompleted}
+      label={
+        isEditing ? undefined : (
+          <span
+            style={{
+              textDecorationLine: todo.isCompleted ? "line-through" : "none",
+            }}
+          >
+            {todo.content}
+          </span>
+        )
+      }
+      onChange={onToggle}
+    />
+  );
+}
+
+interface TodoItemEditFormProps {
+  id: number;
+  defaultValue: string;
+  onSubmit: (data: { content: string }) => void;
+}
+
+export function TodoItemEditForm({
+  id,
+  defaultValue,
+  onSubmit,
+}: TodoItemEditFormProps) {
+  return (
+    <Box
+      style={{
+        position: "absolute",
+        top: token("space.negative.150"),
+        left: token("space.300"),
+        width: "100%",
+        paddingRight: token("space.400"),
+        zIndex: 1,
+      }}
+    >
+      <Form<{ content: string }>
+        onSubmit={onSubmit}
+        name={`updateTodo-${id.toString()}`}
+      >
+        <Field
+          name="content"
+          defaultValue={defaultValue}
+          isRequired
+          component={({ fieldProps }) => (
+            // eslint-disable-next-line @atlaskit/design-system/no-placeholder
+            <Textfield
+              {...fieldProps}
+              isCompact
+              autoFocus
+              placeholder="Edit task"
+              onBlur={(e) => {
+                e.target.form?.requestSubmit();
+              }}
+            />
+          )}
+        ></Field>
+      </Form>
+    </Box>
+  );
+}
+
+interface TodoItemActionsProps {
+  isEditing: boolean;
+  onEditToggle: () => void;
+  onDelete: () => void;
+}
+
+function TodoItemActions({
+  isEditing,
+  onEditToggle,
+  onDelete,
+}: TodoItemActionsProps) {
+  return (
+    <Box style={{ marginTop: token("space.negative.050") }}>
+      <ButtonGroup label="Actions">
+        <IconButton
+          label={isEditing ? "Cancel edit" : "Edit todo"}
+          appearance="subtle"
+          icon={EditIcon}
+          onClick={onEditToggle}
+        />
+        <IconButton
+          label="Delete todo"
+          appearance="subtle"
+          icon={DeleteIcon}
+          onClick={onDelete}
+        />
+      </ButtonGroup>
+    </Box>
   );
 }
