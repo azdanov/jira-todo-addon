@@ -50,11 +50,6 @@ export const api = {
     return z.array(TodoSchema).parse(data);
   },
 
-  getOne: async (id: number): Promise<Todo> => {
-    const data = await fetchWithAuth(`/api/todos/${id.toString()}`);
-    return TodoSchema.parse(data);
-  },
-
   create: async (payload: CreateTodoPayload): Promise<Todo> => {
     const data = await fetchWithAuth("/api/todos", {
       method: "POST",

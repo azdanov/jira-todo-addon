@@ -33,11 +33,6 @@ public class TodoController {
     return todoService.findAll(context).stream().map(this::mapToResponse).toList();
   }
 
-  @GetMapping("/{id}")
-  public TodoResponse getTodo(JiraContext context, @PathVariable Long id) {
-    return mapToResponse(todoService.get(context, id));
-  }
-
   @PostMapping
   public ResponseEntity<TodoResponse> createTodo(
       JiraContext context, @RequestBody @Valid CreateTodoRequest createTodoRequest) {

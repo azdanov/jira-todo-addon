@@ -62,21 +62,6 @@ export const handlers = [
     return HttpResponse.json(todos);
   }),
 
-  http.get("/api/todos/:id", async ({ params }) => {
-    await delay();
-
-    const errorResponse = maybeErrorResponse();
-    if (errorResponse) return errorResponse;
-
-    const id = Number(params.id);
-    const todo = todos.find((t) => t.id === id);
-
-    if (!todo) {
-      return new HttpResponse(null, { status: 404 });
-    }
-    return HttpResponse.json(todo);
-  }),
-
   http.post("/api/todos", async ({ request }) => {
     await delay();
 

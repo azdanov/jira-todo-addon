@@ -24,14 +24,6 @@ public class TodoService {
     return todos.stream().map(this::mapToDto).toList();
   }
 
-  public TodoDto get(JiraContext context, Long id) {
-    return todoRepository
-        .findByIdAndClientKeyAndIssueIdAndAccountId(
-            id, context.clientKey(), context.issueId(), context.accountId())
-        .map(this::mapToDto)
-        .orElseThrow(NotFoundException::new);
-  }
-
   public TodoDto create(JiraContext context, String content) {
     var todoDto = createNewTodoDto(context, content);
 
