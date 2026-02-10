@@ -4,6 +4,7 @@ import dev.azdanov.todo.exception.NotFoundException;
 import dev.azdanov.todo.repository.Todo;
 import dev.azdanov.todo.repository.TodoRepository;
 import java.util.List;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,25 +13,30 @@ import org.springframework.transaction.annotation.Transactional;
 public class TodoService {
 
   private final TodoRepository todoRepository;
+  private final ConversionService conversionService;
 
-  public TodoService(TodoRepository todoRepository) {
+  public TodoService(TodoRepository todoRepository, ConversionService conversionService) {
     this.todoRepository = todoRepository;
+    this.conversionService = conversionService;
   }
 
   public List<TodoDto> findAll(JiraContext context) {
     var todos =
         todoRepository.findByClientKeyAndIssueIdAndAccountId(
             context.clientKey(), context.issueId(), context.accountId(), Sort.by("id"));
-    return todos.stream().map(this::mapToDto).toList();
+    return todos.stream().map(todo -> conversionService.convert(todo, TodoDto.class)).toList();
   }
 
   public TodoDto create(JiraContext context, String content) {
-    var todoDto = createNewTodoDto(context, content);
+    var todo = new Todo();
+    todo.setClientKey(context.clientKey());
+    todo.setIssueId(context.issueId());
+    todo.setAccountId(context.accountId());
+    todo.setContent(content);
 
-    var todo = mapToEntity(todoDto, new Todo());
     todo = todoRepository.save(todo);
 
-    return mapToDto(todo);
+    return conversionService.convert(todo, TodoDto.class);
   }
 
   @Transactional
@@ -43,36 +49,12 @@ public class TodoService {
     todo.setContent(content);
     todo.setIsCompleted(isCompleted);
     todoRepository.save(todo);
-    return mapToDto(todo);
+    return conversionService.convert(todo, TodoDto.class);
   }
 
   @Transactional
   public void delete(JiraContext context, Long id) {
     todoRepository.deleteByIdAndClientKeyAndIssueIdAndAccountId(
         id, context.clientKey(), context.issueId(), context.accountId());
-  }
-
-  private TodoDto mapToDto(Todo todo) {
-    return new TodoDto(
-        todo.getId(),
-        todo.getContent(),
-        todo.getIsCompleted(),
-        todo.getClientKey(),
-        todo.getIssueId(),
-        todo.getAccountId());
-  }
-
-  private Todo mapToEntity(TodoDto todoDto, Todo todo) {
-    todo.setContent(todoDto.content());
-    todo.setIsCompleted(todoDto.isCompleted());
-    todo.setClientKey(todoDto.clientKey());
-    todo.setIssueId(todoDto.issueId());
-    todo.setAccountId(todoDto.accountId());
-    return todo;
-  }
-
-  private TodoDto createNewTodoDto(JiraContext context, String content) {
-    return new TodoDto(
-        null, content, false, context.clientKey(), context.issueId(), context.accountId());
   }
 }

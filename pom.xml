@@ -79,6 +79,12 @@
       <artifactId>vite-spring-boot-thymeleaf</artifactId>
       <version>${vite-spring-boot-thymeleaf.version}</version>
     </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>

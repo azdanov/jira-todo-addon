@@ -2,10 +2,10 @@ package dev.azdanov.todo.controller;
 
 import com.atlassian.connect.spring.ContextJwt;
 import dev.azdanov.todo.service.JiraContext;
-import dev.azdanov.todo.service.TodoDto;
 import dev.azdanov.todo.service.TodoService;
 import jakarta.validation.Valid;
 import java.util.List;
+import org.springframework.core.convert.ConversionService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,14 +23,18 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class TodoController {
 
   private final TodoService todoService;
+  private final ConversionService conversionService;
 
-  public TodoController(TodoService todoService) {
+  public TodoController(TodoService todoService, ConversionService conversionService) {
     this.todoService = todoService;
+    this.conversionService = conversionService;
   }
 
   @GetMapping
   public List<TodoResponse> getAllTodos(JiraContext context) {
-    return todoService.findAll(context).stream().map(this::mapToResponse).toList();
+    return todoService.findAll(context).stream()
+        .map(todo -> conversionService.convert(todo, TodoResponse.class))
+        .toList();
   }
 
   @PostMapping
@@ -42,7 +46,7 @@ public class TodoController {
                 .path("/{id}")
                 .buildAndExpand(createdTodo.id())
                 .toUri())
-        .body(mapToResponse(createdTodo));
+        .body(conversionService.convert(createdTodo, TodoResponse.class));
   }
 
   @PutMapping("/{id}")
@@ -50,19 +54,15 @@ public class TodoController {
       JiraContext context,
       @PathVariable Long id,
       @RequestBody @Valid UpdateTodoRequest updateTodoRequest) {
-    var todo =
+    var updatedTodo =
         todoService.update(
             context, id, updateTodoRequest.content(), updateTodoRequest.isCompleted());
-    return mapToResponse(todo);
+    return conversionService.convert(updatedTodo, TodoResponse.class);
   }
 
   @DeleteMapping("/{id}")
   public ResponseEntity<Void> deleteTodo(JiraContext context, @PathVariable Long id) {
     todoService.delete(context, id);
     return ResponseEntity.noContent().build();
-  }
-
-  private TodoResponse mapToResponse(TodoDto todo) {
-    return new TodoResponse(todo.id(), todo.content(), todo.isCompleted());
   }
 }
