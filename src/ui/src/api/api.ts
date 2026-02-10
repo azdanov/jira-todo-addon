@@ -31,23 +31,35 @@ async function fetchWithAuth(
 
   const response = await fetch(url, { ...options, headers });
 
+  if (response.status === 204) {
+    return null;
+  }
+
+  const json: unknown = await response.json().catch((error: unknown) => {
+    throw new Error(
+      `Failed to parse response: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  });
+
   if (!response.ok) {
-    const errorData = ErrorResponseSchema.parse(await response.json());
+    const errorData = ErrorResponseSchema.parse(json);
     throw new Error(
       errorData.message ??
         `Request failed with code ${errorData.code ?? response.status.toString()}`,
     );
   }
 
-  if (response.status === 204) return null;
-
-  return response.json();
+  return json;
 }
 
 export const api = {
   getAll: async (): Promise<Todo[]> => {
     const data = await fetchWithAuth("/api/todos");
-    return z.array(TodoSchema).parse(data);
+    const result = z.array(TodoSchema).safeParse(data);
+    if (!result.success) {
+      throw new Error("Invalid response format");
+    }
+    return result.data;
   },
 
   create: async (payload: CreateTodoPayload): Promise<Todo> => {
@@ -55,7 +67,11 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     });
-    return TodoSchema.parse(data);
+    const result = TodoSchema.safeParse(data);
+    if (!result.success) {
+      throw new Error("Invalid response format");
+    }
+    return result.data;
   },
 
   update: async ({
@@ -69,7 +85,11 @@ export const api = {
       method: "PUT",
       body: JSON.stringify(payload),
     });
-    return TodoSchema.parse(data);
+    const result = TodoSchema.safeParse(data);
+    if (!result.success) {
+      throw new Error("Invalid response format");
+    }
+    return result.data;
   },
 
   delete: async (id: number): Promise<void> => {

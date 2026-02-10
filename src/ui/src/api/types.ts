@@ -15,7 +15,7 @@ export const UpdateTodoSchema = z.object({
   isCompleted: z.optional(z.boolean()),
 });
 
-export const ErrorResponseSchema = z.looseObject({
+export const ErrorResponseSchema = z.object({
   code: z.nullish(z.string()),
   message: z.nullish(z.string()),
 });
