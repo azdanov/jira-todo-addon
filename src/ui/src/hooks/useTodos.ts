@@ -41,6 +41,11 @@ export function useTodos() {
     }
   }, [isError, error, addError]);
 
+  const invalidateTodos = useCallback(
+    () => queryClient.invalidateQueries(todoListOptions),
+    [queryClient],
+  );
+
   const createMutation = useMutation({
     mutationFn: api.create,
     onMutate: async (createdTodo) => {
@@ -70,7 +75,7 @@ export function useTodos() {
         );
       }
     },
-    onSettled: () => queryClient.invalidateQueries(todoListOptions),
+    onSettled: invalidateTodos,
   });
 
   const updateMutation = useMutation({
@@ -100,7 +105,7 @@ export function useTodos() {
         );
       }
     },
-    onSettled: () => queryClient.invalidateQueries(todoListOptions),
+    onSettled: invalidateTodos,
   });
 
   const deleteMutation = useMutation({
@@ -128,7 +133,7 @@ export function useTodos() {
         );
       }
     },
-    onSettled: () => queryClient.invalidateQueries(todoListOptions),
+    onSettled: invalidateTodos,
   });
 
   return {
