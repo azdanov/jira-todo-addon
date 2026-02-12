@@ -2,17 +2,28 @@ package dev.azdanov.todo.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import dev.azdanov.todo.config.converter.TodoDtoToTodoConverter;
+import dev.azdanov.todo.config.converter.TodoDtoToTodoResponseConverter;
+import dev.azdanov.todo.config.converter.TodoToTodoDtoConverter;
 import dev.azdanov.todo.controller.TodoResponse;
 import dev.azdanov.todo.repository.Todo;
 import dev.azdanov.todo.service.TodoDto;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.convert.ConversionService;
+import org.springframework.core.convert.support.DefaultConversionService;
 
-@SpringBootTest
 class ConversionServiceTest {
-  @Autowired private ConversionService conversionService;
+  private ConversionService conversionService;
+
+  @BeforeEach
+  void setUp() {
+    var defaultConverter = new DefaultConversionService();
+    defaultConverter.addConverter(new TodoDtoToTodoConverter());
+    defaultConverter.addConverter(new TodoToTodoDtoConverter());
+    defaultConverter.addConverter(new TodoDtoToTodoResponseConverter());
+    conversionService = defaultConverter;
+  }
 
   @Test
   void convert_todoDtoToTodo_allFieldsMapped() {
